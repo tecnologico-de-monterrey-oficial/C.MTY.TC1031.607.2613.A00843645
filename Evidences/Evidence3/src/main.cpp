@@ -303,3 +303,68 @@ static bool cargarArchivoJson(const std::string& ruta, std::vector<Registro>& va
 
     return true;
 }
+
+// checar cómo cambiaría el crecimiento de las comparaciones
+// si duplicara la cantidad de registros
+static bool evaluarPrediccion(int prediccion, size_t nActual, size_t compsActual) {
+    // Estimacion teorica aproximada de comparaciones en heapSort con N elementos (~2*N*log2(N))
+    double nDob = static_cast<double>(nActual);
+    double logActual = (nActual > 1) ? std::log2(nDob) : 1.0;
+    double logDoble = (nActual > 0) ? std::log2(2.0 * nDob) : 1.0;
+    double factorEsperado = 2.0 * (logDoble / (logActual > 0.0 ? logActual : 1.0));
+
+    (void)compsActual;
+    if (prediccion == 1) return factorEsperado < 1.25;
+    if (prediccion == 2) return (factorEsperado >= 1.75 && factorEsperado <= 2.15);
+    if (prediccion == 3) return (factorEsperado > 2.15 && factorEsperado <= 2.8);
+    if (prediccion == 4) return factorEsperado > 2.8;
+    return false;
+}
+
+static void ejecutarOrdenamiento(const std::vector<Registro>& baseRegistros, bool descendente, const std::string& archivoSalida) {
+    int pred = 0;
+    std::cout << "\nPrediccion: si el archivo tuviera el doble de registros, como creceran las comparaciones?\n";
+    std::cout << "  1) Casi igual\n";
+    std::cout << "  2) Aproximadamente el doble\n";
+    std::cout << "  3) Un poco mas del doble\n";
+    std::cout << "  4) Aproximadamente cuatro veces\n";
+    std::cout << "Elige (1-4): ";
+    while (!(std::cin >> pred) || pred < 1 || pred > 4) {
+        std::cout << "Entrada invalida. Ingresa un numero del 1 al 4: ";
+        limpiarEntrada();
+    }
+
+    std::vector<Registro> copia = baseRegistros;
+    size_t comps = 0;
+    size_t h = 0;
+
+    auto inicio = std::chrono::high_resolution_clock::now();
+    if (descendente) {
+        heapSort(copia, MaxRegComp(), comps, h);
+    } else {
+        heapSort(copia, MinRegComp(), comps, h);
+    }
+    auto fin = std::chrono::high_resolution_clock::now();
+
+    double ms = std::chrono::duration<double, std::milli>(fin - inicio).count();
+
+    std::ofstream outFile(archivoSalida);
+    if (!outFile.is_open()) {
+        std::cout << "Error al crear el archivo de salida: " << archivoSalida << "\n";
+        return;
+    }
+    for (size_t i = 0; i < copia.size(); ++i) {
+        outFile << copia[i].formattedLine() << "\n";
+    }
+    outFile.close();
+
+    bool cumplio = evaluarPrediccion(pred, copia.size(), comps);
+
+    std::cout << "\n--- Resultado de Ordenamiento (" << (descendente ? "MaxHeap Mayor a Menor" : "MinHeap Menor a Mayor") << ") ---\n";
+    std::cout << "Archivo generado: " << archivoSalida << "\n";
+    std::cout << "Tiempo de ejecucion: " << ms << " ms\n";
+    std::cout << "Numero de comparaciones: " << comps << "\n";
+    std::cout << "Altura del heap: " << h << "\n";
+    std::cout << "Coincidio con tu prediccion?: " << (cumplio ? "Si" : "No") << "\n";
+}
+
