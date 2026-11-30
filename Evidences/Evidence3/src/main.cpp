@@ -417,3 +417,33 @@ static void opcionTop10(const BST& bst) {
     }
 }
 
+//busqueda de una IP
+static void opcionBuscarIP(const BST& bst) {
+    std::string ipConsulta;
+    uint32_t ipNumConsulta = 0;
+
+    std::cout << "\nIngresa la IPv4 a buscar (ej. 10.14.14.131): ";
+    std::cin >> ipConsulta;
+
+    while (!Registro::parseIPv4(ipConsulta, ipNumConsulta)) {
+        std::cout << "IP mal escrita o fuera de rango (0-255 por octeto). Intenta de nuevo: ";
+        std::cin >> ipConsulta;
+    }
+
+    size_t comps = 0;
+    int apariciones = bst.search(ipNumConsulta, comps);
+
+    size_t nDistintas = bst.size();
+    int alturaBst = bst.height();
+    int logTeorico = (nDistintas > 0) ? static_cast<int>(std::floor(std::log2(static_cast<double>(nDistintas)))) : 0;
+
+    std::cout << "\n=== BUSQUEDA POR IP EN BST ===\n";
+    if (apariciones > 0) {
+        std::cout << "La IP " << ipConsulta << " aparece " << apariciones << " vez/veces en el archivo.\n";
+    } else {
+        std::cout << "No hay registros para la IP " << ipConsulta << ".\n";
+    }
+    std::cout << "Comparaciones realizadas en la busqueda: " << comps << "\n";
+    std::cout << "Altura actual del BST: " << alturaBst << " | floor(log2(n)) con n=" << nDistintas << ": " << logTeorico << "\n";
+}
+
