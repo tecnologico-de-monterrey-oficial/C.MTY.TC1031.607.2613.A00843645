@@ -89,7 +89,6 @@ public:
             if (ipNum == curr->ipNum) {
                 return curr->count;
             }
-            comparisons++;
             if (ipNum < curr->ipNum) {
                 curr = curr->left;
             } else {

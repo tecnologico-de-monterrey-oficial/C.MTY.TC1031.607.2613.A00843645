@@ -14,8 +14,8 @@ void heapSort(vector<T>& items, Compare comp, size_t& totalComparisons, size_t& 
     Heap<T, Compare> heap(comp);
     heap.resetComparisons();
 
-    for (const auto& item : items) {
-        heap.push(item);
+    for (size_t i = 0; i < items.size(); ++i) {
+        heap.push(items[i]);
     }
 
     heapHeight = heap.height();
