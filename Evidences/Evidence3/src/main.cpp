@@ -447,3 +447,70 @@ static void opcionBuscarIP(const BST& bst) {
     std::cout << "Altura actual del BST: " << alturaBst << " | floor(log2(n)) con n=" << nDistintas << ": " << logTeorico << "\n";
 }
 
+
+int main() {
+    std::vector<Registro> registrosValidos;
+    BST bstIPs;
+
+    std::vector<std::string> rutasCandidatas = {
+        "data/log607-3.json",
+        "../data/log607-3.json",
+        "data/log608-3.json",
+        "../data/log608-3.json"
+    };
+
+    bool cargado = false;
+    for (size_t i = 0; i < rutasCandidatas.size(); ++i) {
+        if (cargarArchivoJson(rutasCandidatas[i], registrosValidos, bstIPs)) {
+            cargado = true;
+            break;
+        }
+    }
+
+    if (!cargado) {
+        std::cout << "No se pudo abrir el archivo JSON en las rutas esperadas (data/log607-3.json o data/log608-3.json).\n";
+        return 1;
+    }
+
+    int opcion = 0;
+    do {
+        std::cout << "\n=============================================\n";
+        std::cout << "        MENU PRINCIPAL \n";
+        std::cout << "=============================================\n";
+        std::cout << "1. Ordenar de mayor a menor (MaxHeap -> output608-1.out)\n";
+        std::cout << "2. Ordenar de menor a mayor (MinHeap -> output608-2.out)\n";
+        std::cout << "3. Top 10 IPs con mas registros\n";
+        std::cout << "4. Buscar IP con BST\n";
+        std::cout << "5. Salir\n";
+        std::cout << "Selecciona una opcion: ";
+
+        if (!(std::cin >> opcion)) {
+            std::cout << "Entrada invalida. Por favor ingresa un numero del 1 al 5.\n";
+            limpiarEntrada();
+            continue;
+        }
+
+        switch (opcion) {
+            case 1:
+                ejecutarOrdenamiento(registrosValidos, true, "output608-1.out");
+                break;
+            case 2:
+                ejecutarOrdenamiento(registrosValidos, false, "output608-2.out");
+                break;
+            case 3:
+                opcionTop10(bstIPs);
+                break;
+            case 4:
+                opcionBuscarIP(bstIPs);
+                break;
+            case 5:
+                std::cout << "Saliendo del programa...\n";
+                break;
+            default:
+                std::cout << "Opcion fuera de rango. Intenta de nuevo (1-5).\n";
+                break;
+        }
+    } while (opcion != 5);
+
+    return 0;
+}
