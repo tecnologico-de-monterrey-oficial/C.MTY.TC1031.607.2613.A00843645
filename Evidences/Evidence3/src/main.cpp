@@ -227,3 +227,79 @@ static bool validarYConstruirRegistro(const std::string& objStr, Registro& outRe
     outReg.buildDerivedFields();
     return true;
 }
+
+// Abro el archivo JSON y recupero su contenido para comenzar
+// a identificar y procesar los registros que contiene
+static bool cargarArchivoJson(const std::string& ruta, std::vector<Registro>& validos, BST& bst) {
+    std::ifstream archivo(ruta);
+    if (!archivo.is_open()) {
+        return false;
+    }
+
+    // Recorro el contenido buscando los límites de cada objeto
+    std::string contenido((std::istreambuf_iterator<char>(archivo)), std::istreambuf_iterator<char>());
+    archivo.close();
+
+    // Utilizo la profundidad de las llaves y el estado de las comillas
+// para evitar separar incorrectamente los objetos
+    std::vector<std::string> objetos;
+    bool enComillas = false;
+    int profundidad = 0;
+    size_t inicioObj = std::string::npos;
+
+    for (size_t i = 0; i < contenido.size(); ++i) {
+        char c = contenido[i];
+        if (c == '"' && (i == 0 || contenido[i - 1] != '\\')) {
+            enComillas = !enComillas;
+        }
+        if (!enComillas) {
+            if (c == '{') {
+                if (profundidad == 0) inicioObj = i;
+                profundidad++;
+            } else if (c == '}') {
+                profundidad--;
+                if (profundidad == 0 && inicioObj != std::string::npos) {
+                    objetos.push_back(contenido.substr(inicioObj, i - inicioObj + 1));
+                    inicioObj = std::string::npos;
+                }
+            }
+        }
+    }
+
+    // separar registros válidos de los inválidos
+    // sin perder el detalle de los errores encontrados
+    size_t totalLeidos = objetos.size();
+    size_t totalValidos = 0;
+    std::vector<std::string> reportesInvalidos;
+
+    for (size_t idx = 0; idx < objetos.size(); ++idx) {
+        // validar cada objeto antes de agregarlo al vector
+        // Si cumple con los requisitos, también inserto su IP en el BST
+    // y mantener actualizado el conteo de apariciones
+        Registro reg;
+        std::string motivo;
+        if (validarYConstruirRegistro(objetos[idx], reg, motivo)) {
+            validos.push_back(reg);
+            bst.insert(reg.ipNum, reg.ip);
+            totalValidos++;
+        } else {
+            reportesInvalidos.push_back("Registro #" + std::to_string(idx + 1) + " -> " + motivo);
+        }
+    }
+
+    // cuántos registros se procesaron y cuáles no pudieron utilizarse
+    std::cout << "\n=== REPORTE DE LECTURA Y VALIDACION ===\n";
+    std::cout << "Archivo leido: " << ruta << "\n";
+    std::cout << "Total de registros leidos: " << totalLeidos << "\n";
+    std::cout << "Total de registros validos: " << totalValidos << "\n";
+    std::cout << "Total de registros invalidos: " << reportesInvalidos.size() << "\n";
+
+    if (!reportesInvalidos.empty()) {
+        std::cout << "\nDetalle de registros invalidos:\n";
+        for (size_t i = 0; i < reportesInvalidos.size(); ++i) {
+            std::cout << "  - " << reportesInvalidos[i] << "\n";
+        }
+    }
+
+    return true;
+}
