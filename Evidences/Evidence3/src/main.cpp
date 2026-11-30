@@ -162,3 +162,68 @@ static bool esEnteroPuro(const std::string& s, int& outVal) {
         return false;
     }
 }
+
+// Reviso que el objeto tenga todos los campos necesarios y que sus valores
+// sean válidos antes de construir un Registro
+static bool validarYConstruirRegistro(const std::string& objStr, Registro& outReg, std::string& motivoError) {
+    bool fMonth = false, fDay = false, fYear = false, fTime = false, fIp = false, fMsg = false;
+
+    std::string mStr = recortarEspacios(extraerValorJson(objStr, "month", fMonth));
+    std::string dStr = recortarEspacios(extraerValorJson(objStr, "day", fDay));
+    std::string yStr = recortarEspacios(extraerValorJson(objStr, "year", fYear));
+    std::string tStr = recortarEspacios(extraerValorJson(objStr, "time", fTime));
+    std::string ipStr = recortarEspacios(extraerValorJson(objStr, "ip", fIp));
+    std::string msgStr = recortarEspacios(extraerValorJson(objStr, "message", fMsg));
+
+    if (!fMonth || !fDay || !fYear || !fTime || !fIp || !fMsg) {
+        motivoError = "Faltan uno o mas campos obligatorios";
+        return false;
+    }
+
+    int mNum = Registro::monthToInt(mStr);
+    if (mNum == 0) {
+        motivoError = "Mes invalido ('" + mStr + "')";
+        return false;
+    }
+
+    int dayVal = 0;
+    int yearVal = 0;
+    if (!esEnteroPuro(dStr, dayVal) || !esEnteroPuro(yStr, yearVal) || yearVal < 1) {
+        motivoError = "Dia o anio invalido";
+        return false;
+    }
+
+    int maxDias = diasEnMes(mNum, yearVal);
+    if (dayVal < 1 || dayVal > maxDias) {
+        motivoError = "Dia fuera de rango para el mes/anio";
+        return false;
+    }
+
+    if (!validarHora(tStr)) {
+        motivoError = "Hora invalida ('" + tStr + "')";
+        return false;
+    }
+
+    // Convierto y valido la dirección IPv4 mediante la función de Registro
+    uint32_t ipNumVal = 0;
+    if (!Registro::parseIPv4(ipStr, ipNumVal)) {
+        motivoError = "IP mal formada ('" + ipStr + "')";
+        return false;
+    }
+
+    if (msgStr.empty()) {
+        motivoError = "Mensaje vacio";
+        return false;
+    }
+
+    // Una vez que todos los datos pasaron las validaciones,
+// asigno sus valores al registro y construyo los campos derivados
+    outReg.month = mStr;
+    outReg.day = dayVal;
+    outReg.year = yearVal;
+    outReg.time = tStr;
+    outReg.ip = ipStr;
+    outReg.message = msgStr;
+    outReg.buildDerivedFields();
+    return true;
+}
