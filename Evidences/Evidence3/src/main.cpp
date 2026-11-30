@@ -368,3 +368,52 @@ static void ejecutarOrdenamiento(const std::vector<Registro>& baseRegistros, boo
     std::cout << "Coincidio con tu prediccion?: " << (cumplio ? "Si" : "No") << "\n";
 }
 
+// Top 10 IP más frecuentes 
+static void opcionTop10(const BST& bst) {
+    Heap<TopIPItem, TopIPMaxComp> maxHeapTop;
+
+    bst.inOrder([&maxHeapTop](uint32_t ipNum, const std::string& ipStr, int count) {
+        TopIPItem item{ipNum, ipStr, count};
+        maxHeapTop.push(item);
+    });
+
+    if (maxHeapTop.empty()) {
+        std::cout << "\nNo hay IPs registradas en el BST.\n";
+        return;
+    }
+
+    std::vector<TopIPItem> topExtraidos;
+    size_t limite = (maxHeapTop.size() < 10) ? maxHeapTop.size() : 10;
+
+    for (size_t i = 0; i < limite; ++i) {
+        topExtraidos.push_back(maxHeapTop.top());
+        maxHeapTop.pop();
+    }
+
+    std::cout << "\n=== TOP 10 IPS CON MAS REGISTROS ===\n";
+    for (size_t i = 0; i < topExtraidos.size(); ++i) {
+        std::cout << (i + 1) << ". " << topExtraidos[i].ipStr
+                  << " -> " << topExtraidos[i].count << " registros\n";
+    }
+
+    if (topExtraidos.size() == 10 && !maxHeapTop.empty()) {
+        int countLugar10 = topExtraidos[9].count;
+        int empatadosFuera = 0;
+        std::vector<TopIPItem> restantes;
+
+        while (!maxHeapTop.empty()) {
+            TopIPItem sig = maxHeapTop.top();
+            maxHeapTop.pop();
+            if (sig.count == countLugar10) {
+                empatadosFuera++;
+            }
+            restantes.push_back(sig);
+        }
+
+        if (empatadosFuera > 0) {
+            std::cout << "Aviso: Hay " << empatadosFuera << " IP(s) mas con "
+                      << countLugar10 << " registros fuera del top 10.\n";
+        }
+    }
+}
+
