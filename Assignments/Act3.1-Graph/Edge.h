@@ -1,12 +1,13 @@
 # pragma once //es lo mismo que el ifndef pero se usa mas para estructuras
 #include <string> 
+#include <stdexcept>
 
-using namespace std;
-
+template <typename T>
 struct Edge {
-    string source;
-    string target;
+    T source;
+    T target;
     int weight;
-    Edge() : source(""), target(""), weight(0) {};
 
+    Edge() : source(T()), target(T()), weight(0) {}
+    Edge(T src, T tgt, int w) : source(src), target(tgt), weight(w) {}
 };
