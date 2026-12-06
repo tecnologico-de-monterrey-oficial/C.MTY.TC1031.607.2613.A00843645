@@ -9,3 +9,6 @@ Si se mete ahí sin revisar hasta una vacía, se podría meter una matrícula re
 Con 0.90 se nota más el golpe en sondeo lineal porque la tabla está casi llena y se forman bloques largos. Con m = 67 hay mucho más espacio, bajan las colisiones y ambos métodos hacen búsquedas mucho más rápidas.
 ## 5. ¿Qué hace buena o mala a una función hash para matrículas? Usa los datos de tu tabla.
 Una buena función reparte bien las matrículas y deja pocas listas o bloques largos. Una mala las amontona en los mismos lugares, y eso se ve directo en la tabla comparativa cuando hay menos espacios libres y rachas más grandes.
+
+### reflexión :
+Usé la IA como apoyo puntual para resolver dudas de C++, como entender qué hace explicit en el constructor de la tabla y acomodar ideas de redacción, sin pedir que resolviera todo sola. Probé el código en la terminal, revisé los resultados en encadenamiento.out y sondeo.out y ajusté lo que hacía falta a mi manera.
